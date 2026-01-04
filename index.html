@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="在线无损图片缩放工具 - 按比例调整图片大小，保持原始质量">
+    <title>图片无损缩放工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="M21 15l-5-5L5 21" />
+                </svg>
+                <h1>图片无损缩放</h1>
+            </div>
+            <p class="subtitle">轻松调整图片尺寸，保持原始质量</p>
+        </header>
+
+        <main class="main-content">
+            <!-- 上传区域 -->
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17,8 12,3 7,8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </div>
+                    <p class="upload-text">拖拽图片到这里，或点击选择</p>
+                    <p class="upload-hint">支持 JPG、PNG、WebP 格式</p>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                </div>
+            </div>
+
+            <!-- 编辑区域 -->
+            <div class="editor-section hidden" id="editorSection">
+                <div class="mode-switcher-container">
+                    <div class="mode-switcher">
+                        <button class="mode-btn active" data-mode="resize" id="modeResizeBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            普通缩放
+                        </button>
+                        <button class="mode-btn" data-mode="avatar" id="modeAvatarBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="10" r="3"></circle>
+                                <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"></path>
+                            </svg>
+                            头像制作
+                        </button>
+                    </div>
+                </div>
+
+                <div class="editor-grid">
+                    <!-- 预览区域 -->
+                    <div class="preview-card">
+                        <div class="card-header">
+                            <h2>图片预览</h2>
+                            <button class="btn-icon" id="changeImageBtn" title="更换图片">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 4v6h-6" />
+                                    <path d="M1 20v-6h6" />
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="preview-container">
+                            <img id="previewImage" alt="预览图片">
+                        </div>
+                        <div class="image-info">
+                            <div class="info-item">
+                                <span class="info-label">文件名</span>
+                                <span class="info-value" id="fileName">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">原始尺寸</span>
+                                <span class="info-value" id="originalSize">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">文件大小</span>
+                                <span class="info-value" id="fileSize">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 控制面板 -->
+                    <div class="control-card">
+                        <div class="card-header">
+                            <h2 id="settingsTitle">缩放设置</h2>
+                        </div>
+
+                        <!-- 普通缩放模式控件 -->
+                        <div id="resizeControls">
+                            <div class="control-group">
+                                <label class="control-label">缩放比例</label>
+                                <div class="scale-slider-container">
+                                    <input type="range" id="scaleSlider" min="10" max="200" value="100" class="scale-slider">
+                                    <div class="scale-value">
+                                        <input type="number" id="scaleInput" min="10" max="200" value="100" class="scale-input">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <div class="scale-presets">
+                                    <button class="preset-btn" data-scale="25">25%</button>
+                                    <button class="preset-btn" data-scale="50">50%</button>
+                                    <button class="preset-btn" data-scale="75">75%</button>
+                                    <button class="preset-btn active" data-scale="100">100%</button>
+                                    <button class="preset-btn" data-scale="150">150%</button>
+                                    <button class="preset-btn" data-scale="200">200%</button>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label">输出尺寸</label>
+                                <div class="output-size">
+                                    <div class="size-box">
+                                        <span class="size-label">宽度</span>
+                                        <span class="size-value" id="outputWidth">-</span>
+                                        <span class="size-unit">px</span>
+                                    </div>
+                                    <svg class="size-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                    </svg>
+                                    <div class="size-box">
+                                        <span class="size-label">高度</span>
+                                        <span class="size-value" id="outputHeight">-</span>
+                                        <span class="size-unit">px</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 头像制作模式控件 -->
+                        <div id="avatarControls" class="hidden">
+                            <div class="control-group">
+                                <label class="control-label">头像形状</label>
+                                <div class="format-options">
+                                    <label class="format-option">
+                                        <input type="radio" name="avatarShape" value="circle" checked>
+                                        <span class="format-btn">
+                                            圆形
+                                        </span>
+                                    </label>
+                                    <label class="format-option">
+                                        <input type="radio" name="avatarShape" value="square">
+                                        <span class="format-btn">
+                                            方形
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label">头像尺寸</label>
+                                <div class="scale-presets">
+                                    <button class="avatar-size-btn" data-size="64">64px</button>
+                                    <button class="avatar-size-btn" data-size="128">128px</button>
+                                    <button class="avatar-size-btn active" data-size="256">256px</button>
+                                    <button class="avatar-size-btn" data-size="512">512px</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="output-filesize">
+                                <span class="filesize-label">预估文件大小</span>
+                                <span class="filesize-value" id="outputFileSize">-</span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="control-label">输出格式</label>
+                            <div class="format-options">
+                                <label class="format-option">
+                                    <input type="radio" name="format" value="image/png" checked>
+                                    <span class="format-btn">PNG</span>
+                                </label>
+                                <label class="format-option">
+                                    <input type="radio" name="format" value="image/jpeg">
+                                    <span class="format-btn">JPG</span>
+                                </label>
+                                <label class="format-option">
+                                    <input type="radio" name="format" value="image/webp">
+                                    <span class="format-btn">WebP</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="quality-group hidden" id="qualityGroup">
+                            <label class="control-label">输出质量</label>
+                            <div class="quality-slider-container">
+                                <input type="range" id="qualitySlider" min="10" max="100" value="92"
+                                    class="quality-slider">
+                                <span class="quality-value" id="qualityValue">92%</span>
+                            </div>
+                        </div>
+
+                        <button class="download-btn" id="downloadBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7,10 12,15 17,10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            下载缩放后的图片
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>所有处理均在本地完成，您的图片不会上传到任何服务器</p>
+        </footer>
+    </div>
+
+    <!-- 隐藏的 Canvas 用于处理图片 -->
+    <canvas id="canvas" hidden></canvas>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
